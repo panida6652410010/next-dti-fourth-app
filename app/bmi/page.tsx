@@ -1,7 +1,32 @@
+"use client";
+
 import Image from "next/image";
-import React from "react";
+import React, { useState } from "react";
 
 const App: React.FC = () => {
+  const [weight, setWeight] = useState<string>("");
+  const [height, setHeight] = useState<string>("");
+  const [bmi, setBmi] = useState<number | null>(null);
+
+  const calculateBmi = () => {
+    const parsedWeight = parseFloat(weight);
+    const parsedHeight = parseFloat(height);
+
+    if (parsedWeight > 0 && parsedHeight > 0) {
+      const heightInMeters = parsedHeight / 100;
+      const calculatedBmi = parsedWeight / (heightInMeters * heightInMeters);
+      setBmi(calculatedBmi);
+    } else {
+      setBmi(null);
+    }
+  };
+
+  const resetFields = () => {
+    setWeight("");
+    setHeight("");
+    setBmi(null);
+  };
+
   return (
     <div className="min-h-screen bg-pink-100 flex items-center justify-center font-sans p-4">
       {/* Card container */}
@@ -18,7 +43,7 @@ const App: React.FC = () => {
         </div>
 
         {/* Input Form */}
-        <form className="space-y-4">
+        <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
           {/* Weight Input */}
           <div>
             <label htmlFor="weight" className="block text-sm font-medium text-gray-700">
@@ -28,6 +53,8 @@ const App: React.FC = () => {
               type="number"
               id="weight"
               name="weight"
+              value={weight}
+              onChange={(e) => setWeight(e.target.value)}
               className="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-pink-500 focus:border-pink-500 sm:text-sm"
             />
           </div>
@@ -41,21 +68,28 @@ const App: React.FC = () => {
               type="number"
               id="height"
               name="height"
+              value={height}
+              onChange={(e) => setHeight(e.target.value)}
               className="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-pink-500 focus:border-pink-500 sm:text-sm"
             />
           </div>
 
-          {/* Action Buttons are disabled and their onClick functions are removed */}
+          {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 pt-2">
             <button
               type="button"
-              className="w-full inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-pink-600 hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 transition-colors  opacity-50"
+              onClick={calculateBmi}
+              className={`w-full inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-pink-600 hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 transition-colors ${
+                !weight || !height ? "opacity-50 cursor-not-allowed" : ""
+              }`}
+              disabled={!weight || !height}
             >
               คำนวณ BMI
             </button>
             <button
               type="button"
-              className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 transition-colors  opacity-50"
+              onClick={resetFields}
+              className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 transition-colors"
             >
               รีเซ็ท
             </button>
@@ -65,7 +99,8 @@ const App: React.FC = () => {
         {/* Result Display */}
         <div className="text-center pt-4">
           <p className="text-lg font-semibold text-gray-800">
-            BMI ที่คำนวณได้: <span className="text-pink-600">0.00</span>
+            BMI ที่คำนวณได้:{" "}
+            <span className="text-pink-600">{bmi !== null ? bmi.toFixed(2) : "0.00"}</span>
           </p>
         </div>
       </div>
